@@ -1,0 +1,1298 @@
+[
+ {
+  "id": "os_version",
+  "title": "Operating system version",
+  "keywords": [
+   "os",
+   "version",
+   "system",
+   "release",
+   "distribution",
+   "windows",
+   "linux",
+   "mac",
+   "info",
+   "about"
+  ],
+  "risk": "read",
+  "commands": {
+   "linux": "uname -a; cat /etc/os-release",
+   "macos": "sw_vers; uname -a",
+   "windows": "Get-CimInstance Win32_OperatingSystem | Select-Object Caption,Version,OSArchitecture,CSName"
+  }
+ },
+ {
+  "id": "cpu_memory",
+  "title": "CPU and memory (RAM) information",
+  "keywords": [
+   "cpu",
+   "processor",
+   "memory",
+   "ram",
+   "cores",
+   "hardware",
+   "specs"
+  ],
+  "risk": "read",
+  "commands": {
+   "linux": "lscpu | head -n 20; free -h",
+   "macos": "sysctl -n machdep.cpu.brand_string; sysctl hw.memsize; vm_stat | head -n 10",
+   "windows": "Get-CimInstance Win32_Processor | Select-Object Name,NumberOfCores,NumberOfLogicalProcessors; Get-CimInstance Win32_OperatingSystem | Select-Object TotalVisibleMemorySize,FreePhysicalMemory"
+  }
+ },
+ {
+  "id": "disk_space",
+  "title": "Free disk space",
+  "keywords": [
+   "disk",
+   "space",
+   "storage",
+   "free",
+   "usage",
+   "drive",
+   "full",
+   "capacity"
+  ],
+  "risk": "read",
+  "commands": {
+   "linux": "df -h",
+   "macos": "df -h",
+   "windows": "Get-PSDrive -PSProvider FileSystem"
+  }
+ },
+ {
+  "id": "uptime_boot",
+  "title": "Uptime / last boot time",
+  "keywords": [
+   "uptime",
+   "boot",
+   "running",
+   "since",
+   "last",
+   "restart"
+  ],
+  "risk": "read",
+  "commands": {
+   "linux": "uptime",
+   "macos": "uptime",
+   "windows": "(Get-Date) - (Get-CimInstance Win32_OperatingSystem).LastBootUpTime"
+  }
+ },
+ {
+  "id": "user_host",
+  "title": "Current user and computer name",
+  "keywords": [
+   "who",
+   "user",
+   "whoami",
+   "hostname",
+   "computer",
+   "name",
+   "account"
+  ],
+  "risk": "read",
+  "commands": {
+   "linux": "whoami; hostname",
+   "macos": "whoami; hostname",
+   "windows": "whoami; hostname"
+  }
+ },
+ {
+  "id": "date_time",
+  "title": "Current date and time",
+  "keywords": [
+   "date",
+   "time",
+   "now",
+   "today",
+   "clock",
+   "timezone"
+  ],
+  "risk": "read",
+  "commands": {
+   "linux": "date",
+   "macos": "date",
+   "windows": "Get-Date"
+  }
+ },
+ {
+  "id": "battery",
+  "title": "Battery level",
+  "keywords": [
+   "battery",
+   "charge",
+   "power",
+   "laptop",
+   "percentage"
+  ],
+  "risk": "read",
+  "commands": {
+   "linux": "cat /sys/class/power_supply/BAT*/capacity",
+   "macos": "pmset -g batt",
+   "windows": "Get-CimInstance Win32_Battery | Select-Object EstimatedChargeRemaining,BatteryStatus"
+  }
+ },
+ {
+  "id": "gpu",
+  "title": "Graphics card (GPU)",
+  "keywords": [
+   "gpu",
+   "graphics",
+   "video",
+   "card",
+   "nvidia",
+   "display"
+  ],
+  "risk": "read",
+  "commands": {
+   "linux": "lspci | grep -i -E 'vga|3d'",
+   "macos": "system_profiler SPDisplaysDataType",
+   "windows": "Get-CimInstance Win32_VideoController | Select-Object Name,DriverVersion"
+  }
+ },
+ {
+  "id": "list_users",
+  "title": "List local user accounts",
+  "keywords": [
+   "users",
+   "accounts",
+   "list",
+   "local",
+   "logins"
+  ],
+  "risk": "read",
+  "commands": {
+   "linux": "cut -d: -f1 /etc/passwd",
+   "macos": "dscl . list /Users",
+   "windows": "Get-LocalUser | Select-Object Name,Enabled"
+  }
+ },
+ {
+  "id": "system_logs",
+  "title": "Recent system logs / events",
+  "keywords": [
+   "logs",
+   "log",
+   "events",
+   "errors",
+   "journal",
+   "recent",
+   "system"
+  ],
+  "risk": "read",
+  "commands": {
+   "linux": "journalctl -n 50 --no-pager",
+   "macos": "log show --last 5m | head -n 50",
+   "windows": "Get-WinEvent -LogName System -MaxEvents 20 | Select-Object TimeCreated,Id,LevelDisplayName,Message"
+  }
+ },
+ {
+  "id": "list_processes",
+  "title": "List top processes by memory",
+  "keywords": [
+   "process",
+   "processes",
+   "running",
+   "tasks",
+   "list",
+   "memory",
+   "top",
+   "programs",
+   "heavy"
+  ],
+  "risk": "read",
+  "commands": {
+   "linux": "ps aux --sort=-%mem | head -n 15",
+   "macos": "ps aux -m | head -n 15",
+   "windows": "Get-Process | Sort-Object WorkingSet -Descending | Select-Object -First 15 Name,Id,WorkingSet"
+  }
+ },
+ {
+  "id": "find_process",
+  "title": "Find a process by name",
+  "keywords": [
+   "find",
+   "process",
+   "name",
+   "running",
+   "is",
+   "pid",
+   "check"
+  ],
+  "risk": "read",
+  "commands": {
+   "linux": "pgrep -a <NAME>",
+   "macos": "pgrep -l <NAME>",
+   "windows": "Get-Process -Name <NAME>"
+  }
+ },
+ {
+  "id": "kill_process",
+  "title": "Stop (kill) a process",
+  "keywords": [
+   "kill",
+   "stop",
+   "terminate",
+   "process",
+   "pid",
+   "end",
+   "close"
+  ],
+  "risk": "danger",
+  "commands": {
+   "linux": "kill <PID>",
+   "macos": "kill <PID>",
+   "windows": "Stop-Process -Id <PID>"
+  },
+  "notes": "Find the PID first with a read-only step."
+ },
+ {
+  "id": "process_by_port",
+  "title": "Which process uses a port",
+  "keywords": [
+   "port",
+   "process",
+   "using",
+   "listening",
+   "which",
+   "pid"
+  ],
+  "risk": "read",
+  "commands": {
+   "linux": "ss -tulpn | grep ':<PORT>'",
+   "macos": "lsof -i :<PORT>",
+   "windows": "Get-NetTCPConnection -LocalPort <PORT> | Select-Object LocalPort,State,OwningProcess"
+  }
+ },
+ {
+  "id": "ip_address",
+  "title": "Local IP addresses",
+  "keywords": [
+   "ip",
+   "address",
+   "network",
+   "interface",
+   "local",
+   "lan",
+   "adapter"
+  ],
+  "risk": "read",
+  "commands": {
+   "linux": "ip -br addr",
+   "macos": "ifconfig | grep 'inet '",
+   "windows": "Get-NetIPAddress -AddressFamily IPv4 | Select-Object InterfaceAlias,IPAddress"
+  }
+ },
+ {
+  "id": "public_ip",
+  "title": "Public IP address",
+  "keywords": [
+   "public",
+   "ip",
+   "external",
+   "internet",
+   "address"
+  ],
+  "risk": "write",
+  "commands": {
+   "linux": "curl -s https://ifconfig.me",
+   "macos": "curl -s https://ifconfig.me",
+   "windows": "(Invoke-RestMethod https://ifconfig.me)"
+  }
+ },
+ {
+  "id": "ping_host",
+  "title": "Test connectivity (ping)",
+  "keywords": [
+   "ping",
+   "internet",
+   "connection",
+   "reachable",
+   "host",
+   "network",
+   "online",
+   "test"
+  ],
+  "risk": "read",
+  "commands": {
+   "linux": "ping -c 4 <HOST>",
+   "macos": "ping -c 4 <HOST>",
+   "windows": "Test-Connection -Count 4 <HOST>"
+  }
+ },
+ {
+  "id": "dns_lookup",
+  "title": "DNS lookup",
+  "keywords": [
+   "dns",
+   "lookup",
+   "resolve",
+   "domain",
+   "nslookup",
+   "name"
+  ],
+  "risk": "read",
+  "commands": {
+   "linux": "nslookup <HOST>",
+   "macos": "nslookup <HOST>",
+   "windows": "Resolve-DnsName <HOST>"
+  }
+ },
+ {
+  "id": "open_ports",
+  "title": "List listening ports",
+  "keywords": [
+   "ports",
+   "listening",
+   "open",
+   "network",
+   "services",
+   "tcp",
+   "sockets"
+  ],
+  "risk": "read",
+  "commands": {
+   "linux": "ss -tulpn",
+   "macos": "lsof -iTCP -sTCP:LISTEN -n -P",
+   "windows": "Get-NetTCPConnection -State Listen | Select-Object LocalAddress,LocalPort,OwningProcess"
+  }
+ },
+ {
+  "id": "test_port",
+  "title": "Test if a remote port is reachable",
+  "keywords": [
+   "port",
+   "test",
+   "reachable",
+   "connect",
+   "remote",
+   "tcp",
+   "firewall"
+  ],
+  "risk": "read",
+  "commands": {
+   "linux": "nc -zv <HOST> <PORT>",
+   "macos": "nc -zv <HOST> <PORT>",
+   "windows": "Test-NetConnection <HOST> -Port <PORT>"
+  },
+  "notes": "nc is not on the read-only list, so the user will be asked to approve it on Linux/macOS."
+ },
+ {
+  "id": "routing_gateway",
+  "title": "Routing table / default gateway",
+  "keywords": [
+   "route",
+   "routing",
+   "gateway",
+   "network",
+   "default",
+   "router"
+  ],
+  "risk": "read",
+  "commands": {
+   "linux": "ip route",
+   "macos": "netstat -rn",
+   "windows": "Get-NetRoute -AddressFamily IPv4 | Select-Object -First 15"
+  }
+ },
+ {
+  "id": "traceroute",
+  "title": "Trace the network path to a host",
+  "keywords": [
+   "traceroute",
+   "trace",
+   "path",
+   "hops",
+   "route",
+   "host"
+  ],
+  "risk": "read",
+  "commands": {
+   "linux": "traceroute <HOST>",
+   "macos": "traceroute <HOST>",
+   "windows": "Test-NetConnection <HOST> -TraceRoute"
+  }
+ },
+ {
+  "id": "download_file",
+  "title": "Download a file from a URL",
+  "keywords": [
+   "download",
+   "fetch",
+   "url",
+   "get",
+   "file",
+   "website",
+   "save",
+   "http"
+  ],
+  "risk": "write",
+  "commands": {
+   "linux": "curl -L -o <PATH> <URL>",
+   "macos": "curl -L -o <PATH> <URL>",
+   "windows": "Invoke-WebRequest -Uri <URL> -OutFile <PATH>"
+  }
+ },
+ {
+  "id": "list_dir",
+  "title": "List a directory",
+  "keywords": [
+   "list",
+   "directory",
+   "folder",
+   "files",
+   "contents",
+   "show",
+   "ls",
+   "dir",
+   "content"
+  ],
+  "risk": "read",
+  "commands": {
+   "linux": "ls -la <PATH>",
+   "macos": "ls -la <PATH>",
+   "windows": "Get-ChildItem -Force <PATH>"
+  }
+ },
+ {
+  "id": "find_file_by_name",
+  "title": "Find a file by name",
+  "keywords": [
+   "find",
+   "search",
+   "file",
+   "name",
+   "locate",
+   "where",
+   "named"
+  ],
+  "risk": "read",
+  "commands": {
+   "linux": "find <PATH> -iname '*<NAME>*' 2>/dev/null",
+   "macos": "find <PATH> -iname '*<NAME>*' 2>/dev/null",
+   "windows": "Get-ChildItem -Path <PATH> -Recurse -Filter '*<NAME>*' -ErrorAction SilentlyContinue"
+  }
+ },
+ {
+  "id": "find_by_extension",
+  "title": "Find all files with an extension",
+  "keywords": [
+   "find",
+   "extension",
+   "files",
+   "type",
+   "all",
+   "txt",
+   "pdf",
+   "jpg",
+   "recursive"
+  ],
+  "risk": "read",
+  "commands": {
+   "linux": "find <PATH> -type f -name '*.<EXT>' 2>/dev/null",
+   "macos": "find <PATH> -type f -name '*.<EXT>' 2>/dev/null",
+   "windows": "Get-ChildItem -Path <PATH> -Recurse -Filter *.<EXT> -ErrorAction SilentlyContinue"
+  }
+ },
+ {
+  "id": "recent_files",
+  "title": "Files modified in the last day",
+  "keywords": [
+   "recent",
+   "modified",
+   "changed",
+   "today",
+   "yesterday",
+   "new",
+   "files"
+  ],
+  "risk": "read",
+  "commands": {
+   "linux": "find <PATH> -type f -mtime -1 2>/dev/null",
+   "macos": "find <PATH> -type f -mtime -1 2>/dev/null",
+   "windows": "Get-ChildItem <PATH> -Recurse -File -ErrorAction SilentlyContinue | Where-Object LastWriteTime -gt (Get-Date).AddDays(-1)"
+  }
+ },
+ {
+  "id": "largest_files",
+  "title": "Largest files in a folder",
+  "keywords": [
+   "largest",
+   "biggest",
+   "size",
+   "files",
+   "sort",
+   "space",
+   "heavy",
+   "big"
+  ],
+  "risk": "read",
+  "commands": {
+   "linux": "find <PATH> -type f -printf '%s %p\\n' 2>/dev/null | sort -nr | head -n 10",
+   "macos": "find <PATH> -type f -exec stat -f '%z %N' {} + 2>/dev/null | sort -nr | head -n 10",
+   "windows": "Get-ChildItem <PATH> -Recurse -File -ErrorAction SilentlyContinue | Sort-Object Length -Descending | Select-Object -First 10 FullName,Length"
+  },
+  "notes": "On macOS this uses find -exec, so the user will be asked to approve it."
+ },
+ {
+  "id": "folder_size",
+  "title": "Total size of a folder",
+  "keywords": [
+   "folder",
+   "size",
+   "directory",
+   "total",
+   "how",
+   "big",
+   "weight"
+  ],
+  "risk": "read",
+  "commands": {
+   "linux": "du -sh <PATH>",
+   "macos": "du -sh <PATH>",
+   "windows": "'{0:N2} MB' -f ((Get-ChildItem <PATH> -Recurse -File -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum / 1MB)"
+  }
+ },
+ {
+  "id": "create_folder",
+  "title": "Create a folder",
+  "keywords": [
+   "create",
+   "make",
+   "new",
+   "folder",
+   "directory",
+   "mkdir"
+  ],
+  "risk": "write",
+  "commands": {
+   "linux": "mkdir -p <PATH>",
+   "macos": "mkdir -p <PATH>",
+   "windows": "New-Item -ItemType Directory -Force -Path <PATH>"
+  }
+ },
+ {
+  "id": "create_file_text",
+  "title": "Create a file with some text",
+  "keywords": [
+   "create",
+   "make",
+   "new",
+   "file",
+   "write",
+   "text",
+   "content",
+   "save"
+  ],
+  "risk": "write",
+  "commands": {
+   "linux": "printf '%s\\n' '<TEXT>' > <PATH>",
+   "macos": "printf '%s\\n' '<TEXT>' > <PATH>",
+   "windows": "Set-Content -Path <PATH> -Value '<TEXT>'"
+  }
+ },
+ {
+  "id": "append_text",
+  "title": "Append a line to a file",
+  "keywords": [
+   "append",
+   "add",
+   "line",
+   "text",
+   "file",
+   "write",
+   "end"
+  ],
+  "risk": "write",
+  "commands": {
+   "linux": "printf '%s\\n' '<TEXT>' >> <PATH>",
+   "macos": "printf '%s\\n' '<TEXT>' >> <PATH>",
+   "windows": "Add-Content -Path <PATH> -Value '<TEXT>'"
+  }
+ },
+ {
+  "id": "read_file",
+  "title": "Read a file",
+  "keywords": [
+   "read",
+   "open",
+   "show",
+   "print",
+   "content",
+   "file",
+   "cat",
+   "view",
+   "display"
+  ],
+  "risk": "read",
+  "commands": {
+   "linux": "cat <PATH>",
+   "macos": "cat <PATH>",
+   "windows": "Get-Content <PATH>"
+  }
+ },
+ {
+  "id": "read_head_tail",
+  "title": "First / last lines of a file",
+  "keywords": [
+   "head",
+   "tail",
+   "first",
+   "last",
+   "lines",
+   "file",
+   "preview",
+   "end"
+  ],
+  "risk": "read",
+  "commands": {
+   "linux": "head -n 20 <PATH>; tail -n 20 <PATH>",
+   "macos": "head -n 20 <PATH>; tail -n 20 <PATH>",
+   "windows": "Get-Content <PATH> -TotalCount 20; Get-Content <PATH> -Tail 20"
+  }
+ },
+ {
+  "id": "search_in_files",
+  "title": "Search text inside files",
+  "keywords": [
+   "search",
+   "find",
+   "text",
+   "inside",
+   "files",
+   "grep",
+   "contains",
+   "string",
+   "word"
+  ],
+  "risk": "read",
+  "commands": {
+   "linux": "grep -rIn '<TEXT>' <PATH>",
+   "macos": "grep -rIn '<TEXT>' <PATH>",
+   "windows": "Get-ChildItem <PATH> -Recurse -File -ErrorAction SilentlyContinue | Select-String -Pattern '<TEXT>'"
+  }
+ },
+ {
+  "id": "count_char_txt",
+  "title": "Count a character in all .txt files",
+  "keywords": [
+   "count",
+   "character",
+   "letter",
+   "occurrences",
+   "txt",
+   "files",
+   "how",
+   "many",
+   "times"
+  ],
+  "risk": "read",
+  "commands": {
+   "linux": "grep -rho '<CHAR>' --include='*.txt' <PATH> | wc -l",
+   "macos": "grep -rho '<CHAR>' --include='*.txt' <PATH> | wc -l",
+   "windows": "$t = (Get-ChildItem <PATH> -Recurse -Filter *.txt | Get-Content -Raw) -join ''; ($t.ToCharArray() | Where-Object { $_ -ceq '<CHAR>' }).Count"
+  }
+ },
+ {
+  "id": "count_lines_words",
+  "title": "Count lines, words and characters of a file",
+  "keywords": [
+   "count",
+   "lines",
+   "words",
+   "characters",
+   "wc",
+   "file",
+   "statistics"
+  ],
+  "risk": "read",
+  "commands": {
+   "linux": "wc -l -w -c <PATH>",
+   "macos": "wc -l -w -c <PATH>",
+   "windows": "Get-Content <PATH> | Measure-Object -Line -Word -Character"
+  }
+ },
+ {
+  "id": "copy",
+  "title": "Copy a file or folder",
+  "keywords": [
+   "copy",
+   "duplicate",
+   "cp",
+   "file",
+   "folder",
+   "backup"
+  ],
+  "risk": "write",
+  "commands": {
+   "linux": "cp -r <SRC> <DST>",
+   "macos": "cp -r <SRC> <DST>",
+   "windows": "Copy-Item -Recurse <SRC> <DST>"
+  }
+ },
+ {
+  "id": "move_rename",
+  "title": "Move or rename a file or folder",
+  "keywords": [
+   "move",
+   "rename",
+   "mv",
+   "file",
+   "folder",
+   "relocate"
+  ],
+  "risk": "write",
+  "commands": {
+   "linux": "mv <SRC> <DST>",
+   "macos": "mv <SRC> <DST>",
+   "windows": "Move-Item <SRC> <DST>"
+  }
+ },
+ {
+  "id": "delete",
+  "title": "Delete a file or folder",
+  "keywords": [
+   "delete",
+   "remove",
+   "erase",
+   "rm",
+   "file",
+   "folder",
+   "clean"
+  ],
+  "risk": "danger",
+  "commands": {
+   "linux": "rm -r <PATH>",
+   "macos": "rm -r <PATH>",
+   "windows": "Remove-Item -Recurse <PATH>"
+  },
+  "notes": "Always delete only the exact path the user named. List it first with a read-only step."
+ },
+ {
+  "id": "compress",
+  "title": "Compress a folder into an archive",
+  "keywords": [
+   "compress",
+   "zip",
+   "archive",
+   "pack",
+   "tar",
+   "folder",
+   "backup"
+  ],
+  "risk": "write",
+  "commands": {
+   "linux": "tar -czf <DST>.tar.gz <SRC>",
+   "macos": "tar -czf <DST>.tar.gz <SRC>",
+   "windows": "Compress-Archive -Path <SRC> -DestinationPath <DST>.zip"
+  }
+ },
+ {
+  "id": "extract",
+  "title": "Extract an archive",
+  "keywords": [
+   "extract",
+   "unzip",
+   "unpack",
+   "archive",
+   "zip",
+   "tar",
+   "decompress"
+  ],
+  "risk": "write",
+  "commands": {
+   "linux": "tar -xzf <SRC> -C <DST>",
+   "macos": "tar -xzf <SRC> -C <DST>",
+   "windows": "Expand-Archive -Path <SRC> -DestinationPath <DST>"
+  }
+ },
+ {
+  "id": "file_hash",
+  "title": "Checksum (SHA-256) of a file",
+  "keywords": [
+   "hash",
+   "checksum",
+   "sha256",
+   "verify",
+   "integrity",
+   "file"
+  ],
+  "risk": "read",
+  "commands": {
+   "linux": "sha256sum <PATH>",
+   "macos": "shasum -a 256 <PATH>",
+   "windows": "Get-FileHash <PATH> -Algorithm SHA256"
+  }
+ },
+ {
+  "id": "file_info",
+  "title": "Details of a file (size, dates)",
+  "keywords": [
+   "file",
+   "info",
+   "details",
+   "properties",
+   "size",
+   "date",
+   "stat",
+   "created",
+   "modified"
+  ],
+  "risk": "read",
+  "commands": {
+   "linux": "stat <PATH>",
+   "macos": "stat <PATH>",
+   "windows": "Get-Item <PATH> | Format-List *"
+  }
+ },
+ {
+  "id": "permissions_view",
+  "title": "Show permissions of a file",
+  "keywords": [
+   "permissions",
+   "rights",
+   "access",
+   "owner",
+   "acl",
+   "file",
+   "chmod"
+  ],
+  "risk": "read",
+  "commands": {
+   "linux": "ls -l <PATH>",
+   "macos": "ls -l <PATH>",
+   "windows": "Get-Acl <PATH> | Format-List"
+  }
+ },
+ {
+  "id": "chmod",
+  "title": "Change permissions",
+  "keywords": [
+   "chmod",
+   "permissions",
+   "executable",
+   "rights",
+   "change",
+   "access"
+  ],
+  "risk": "danger",
+  "commands": {
+   "linux": "chmod <MODE> <PATH>",
+   "macos": "chmod <MODE> <PATH>",
+   "windows": "icacls <PATH>"
+  },
+  "notes": "On Windows, viewing with icacls is read-only; changing needs /grant (danger)."
+ },
+ {
+  "id": "list_installed",
+  "title": "List installed software",
+  "keywords": [
+   "installed",
+   "software",
+   "programs",
+   "packages",
+   "apps",
+   "list",
+   "applications"
+  ],
+  "risk": "read",
+  "commands": {
+   "linux": "dpkg -l | head -n 50",
+   "macos": "brew list",
+   "windows": "winget list"
+  },
+  "notes": "On Fedora/Arch use rpm -qa / pacman -Q instead of dpkg."
+ },
+ {
+  "id": "install_package",
+  "title": "Install a package/program",
+  "keywords": [
+   "install",
+   "package",
+   "program",
+   "software",
+   "app",
+   "add",
+   "setup"
+  ],
+  "risk": "danger",
+  "commands": {
+   "linux": "sudo apt-get install -y <NAME>",
+   "macos": "brew install <NAME>",
+   "windows": "winget install <NAME>"
+  }
+ },
+ {
+  "id": "uninstall_package",
+  "title": "Uninstall a package/program",
+  "keywords": [
+   "uninstall",
+   "remove",
+   "package",
+   "program",
+   "software",
+   "app"
+  ],
+  "risk": "danger",
+  "commands": {
+   "linux": "sudo apt-get remove -y <NAME>",
+   "macos": "brew uninstall <NAME>",
+   "windows": "winget uninstall <NAME>"
+  }
+ },
+ {
+  "id": "list_services",
+  "title": "List running services",
+  "keywords": [
+   "services",
+   "running",
+   "daemons",
+   "list",
+   "active"
+  ],
+  "risk": "read",
+  "commands": {
+   "linux": "systemctl list-units --type=service --state=running",
+   "macos": "launchctl list | head -n 30",
+   "windows": "Get-Service | Where-Object Status -eq Running"
+  }
+ },
+ {
+  "id": "service_status",
+  "title": "Status of a service",
+  "keywords": [
+   "service",
+   "status",
+   "running",
+   "check",
+   "daemon",
+   "active"
+  ],
+  "risk": "read",
+  "commands": {
+   "linux": "systemctl status <NAME>",
+   "macos": "launchctl list | grep <NAME>",
+   "windows": "Get-Service <NAME>"
+  }
+ },
+ {
+  "id": "restart_service",
+  "title": "Restart a service",
+  "keywords": [
+   "restart",
+   "service",
+   "reload",
+   "daemon",
+   "start",
+   "stop"
+  ],
+  "risk": "danger",
+  "commands": {
+   "linux": "sudo systemctl restart <NAME>",
+   "macos": "sudo launchctl kickstart -k system/<NAME>",
+   "windows": "Restart-Service <NAME>"
+  }
+ },
+ {
+  "id": "env_vars",
+  "title": "Environment variables (may contain secrets)",
+  "keywords": [
+   "environment",
+   "variables",
+   "env",
+   "printenv",
+   "settings"
+  ],
+  "risk": "danger",
+  "commands": {
+   "linux": "printenv",
+   "macos": "printenv",
+   "windows": "Get-ChildItem Env:"
+  },
+  "notes": "Can expose secrets, so the policy requires explicit confirmation."
+ },
+ {
+  "id": "path_var",
+  "title": "PATH variable",
+  "keywords": [
+   "path",
+   "variable",
+   "environment",
+   "executables"
+  ],
+  "risk": "read",
+  "commands": {
+   "linux": "echo $PATH",
+   "macos": "echo $PATH",
+   "windows": "$env:PATH -split ';'"
+  }
+ },
+ {
+  "id": "scheduled_tasks",
+  "title": "Scheduled tasks / cron jobs",
+  "keywords": [
+   "scheduled",
+   "tasks",
+   "cron",
+   "jobs",
+   "schedule",
+   "timer",
+   "automation"
+  ],
+  "risk": "read",
+  "commands": {
+   "linux": "crontab -l",
+   "macos": "crontab -l",
+   "windows": "Get-ScheduledTask | Where-Object State -ne 'Disabled' | Select-Object TaskName,State"
+  }
+ },
+ {
+  "id": "git_status_log",
+  "title": "Git status and recent commits",
+  "keywords": [
+   "git",
+   "status",
+   "log",
+   "commits",
+   "repository",
+   "repo",
+   "changes"
+  ],
+  "risk": "read",
+  "commands": {
+   "linux": "git -C <PATH> status -sb; git -C <PATH> log --oneline -n 10",
+   "macos": "git -C <PATH> status -sb; git -C <PATH> log --oneline -n 10",
+   "windows": "git -C <PATH> status -sb; git -C <PATH> log --oneline -n 10"
+  }
+ },
+ {
+  "id": "python_version",
+  "title": "Python and pip versions",
+  "keywords": [
+   "python",
+   "version",
+   "pip",
+   "installed",
+   "interpreter"
+  ],
+  "risk": "read",
+  "commands": {
+   "linux": "python3 --version; pip3 --version",
+   "macos": "python3 --version; pip3 --version",
+   "windows": "python --version; pip --version"
+  }
+ },
+ {
+  "id": "node_version",
+  "title": "Node.js and npm versions",
+  "keywords": [
+   "node",
+   "npm",
+   "version",
+   "javascript",
+   "installed"
+  ],
+  "risk": "read",
+  "commands": {
+   "linux": "node --version; npm --version",
+   "macos": "node --version; npm --version",
+   "windows": "node --version; npm --version"
+  }
+ },
+ {
+  "id": "docker_ps",
+  "title": "List Docker containers",
+  "keywords": [
+   "docker",
+   "containers",
+   "list",
+   "running",
+   "ps",
+   "images"
+  ],
+  "risk": "read",
+  "commands": {
+   "linux": "docker ps -a",
+   "macos": "docker ps -a",
+   "windows": "docker ps -a"
+  }
+ },
+ {
+  "id": "open_target",
+  "title": "Open a file, folder or URL with the default app",
+  "keywords": [
+   "open",
+   "launch",
+   "start",
+   "url",
+   "website",
+   "browser",
+   "file",
+   "folder"
+  ],
+  "risk": "write",
+  "commands": {
+   "linux": "xdg-open <PATH_OR_URL>",
+   "macos": "open <PATH_OR_URL>",
+   "windows": "Start-Process '<PATH_OR_URL>'"
+  }
+ },
+ {
+  "id": "shutdown_reboot",
+  "title": "Shut down / restart the computer",
+  "keywords": [
+   "shutdown",
+   "reboot",
+   "restart",
+   "power",
+   "off",
+   "turn",
+   "computer"
+  ],
+  "risk": "danger",
+  "commands": {
+   "linux": "sudo shutdown -h +1",
+   "macos": "sudo shutdown -h +1",
+   "windows": "Stop-Computer"
+  },
+  "notes": "Always requires typed confirmation."
+ },
+ {
+  "id": "py_create_folder_file",
+  "title": "Create a folder and a file (sandbox)",
+  "keywords": [
+   "create",
+   "folder",
+   "file",
+   "make",
+   "new",
+   "write",
+   "sandbox"
+  ],
+  "risk": "write",
+  "python": "from pathlib import Path\nfolder = Path('/app/workspace/my_folder')\nfolder.mkdir(parents=True, exist_ok=True)\n(folder / 'file.txt').write_text('content', encoding='utf-8')\nprint('created', folder)"
+ },
+ {
+  "id": "py_repeat_text",
+  "title": "Write a line N times in a file (sandbox)",
+  "keywords": [
+   "write",
+   "repeat",
+   "times",
+   "lines",
+   "text",
+   "file",
+   "hello"
+  ],
+  "risk": "write",
+  "python": "from pathlib import Path\np = Path('/app/workspace/file.txt')\np.write_text('hello\\n' * 3, encoding='utf-8')\nprint('written', p)"
+ },
+ {
+  "id": "py_count_char",
+  "title": "Count a character in all .txt files (sandbox)",
+  "keywords": [
+   "count",
+   "character",
+   "letter",
+   "txt",
+   "files",
+   "documents",
+   "occurrences"
+  ],
+  "risk": "read",
+  "python": "from pathlib import Path\nroot = Path('/app/workspace/Documents')\nif not root.exists():\n    print('Folder not found:', root)\nelse:\n    total = sum(f.read_text(encoding='utf-8', errors='replace').count('o') for f in root.rglob('*.txt'))\n    print('Total count:', total)"
+ },
+ {
+  "id": "py_csv_summary",
+  "title": "Read a CSV and summarize a numeric column (sandbox)",
+  "keywords": [
+   "csv",
+   "average",
+   "mean",
+   "sum",
+   "column",
+   "table",
+   "rows",
+   "data"
+  ],
+  "risk": "read",
+  "python": "import csv\nwith open('/app/workspace/data.csv', newline='', encoding='utf-8') as f:\n    rows = list(csv.DictReader(f))\nvals = [float(r['price']) for r in rows if r.get('price')]\nprint(len(rows), 'rows; average price:', sum(vals) / len(vals))"
+ },
+ {
+  "id": "py_json_edit",
+  "title": "Read and rewrite a JSON file (sandbox)",
+  "keywords": [
+   "json",
+   "read",
+   "write",
+   "parse",
+   "edit",
+   "config",
+   "update"
+  ],
+  "risk": "write",
+  "python": "import json\nfrom pathlib import Path\np = Path('/app/workspace/data.json')\ndata = json.loads(p.read_text(encoding='utf-8'))\np.write_text(json.dumps(data, indent=2), encoding='utf-8')"
+ },
+ {
+  "id": "py_replace_text",
+  "title": "Replace text in all .txt files (sandbox)",
+  "keywords": [
+   "replace",
+   "substitute",
+   "text",
+   "files",
+   "all",
+   "edit",
+   "change"
+  ],
+  "risk": "write",
+  "python": "from pathlib import Path\nfor f in Path('/app/workspace').rglob('*.txt'):\n    t = f.read_text(encoding='utf-8', errors='replace')\n    f.write_text(t.replace('old', 'new'), encoding='utf-8')"
+ },
+ {
+  "id": "py_find_duplicates",
+  "title": "Find duplicate files by content (sandbox)",
+  "keywords": [
+   "duplicate",
+   "duplicates",
+   "same",
+   "identical",
+   "files",
+   "hash",
+   "copies"
+  ],
+  "risk": "read",
+  "python": "import hashlib\nfrom collections import defaultdict\nfrom pathlib import Path\nseen = defaultdict(list)\nfor f in Path('/app/workspace').rglob('*'):\n    if f.is_file():\n        seen[hashlib.sha256(f.read_bytes()).hexdigest()].append(str(f))\nfor h, files in seen.items():\n    if len(files) > 1:\n        print(files)"
+ },
+ {
+  "id": "py_regex_search",
+  "title": "Regex search in files (sandbox)",
+  "keywords": [
+   "regex",
+   "pattern",
+   "search",
+   "match",
+   "files",
+   "emails",
+   "numbers",
+   "extract"
+  ],
+  "risk": "read",
+  "python": "import re\nfrom pathlib import Path\nrx = re.compile(r'[\\w.+-]+@[\\w-]+\\.[\\w.]+')\nfor f in Path('/app/workspace').rglob('*.txt'):\n    for m in rx.findall(f.read_text(encoding='utf-8', errors='replace')):\n        print(f.name, m)"
+ },
+ {
+  "id": "py_file_stats",
+  "title": "Statistics of files in a folder (sandbox)",
+  "keywords": [
+   "stats",
+   "statistics",
+   "files",
+   "folder",
+   "size",
+   "count",
+   "types",
+   "summary"
+  ],
+  "risk": "read",
+  "python": "from collections import Counter\nfrom pathlib import Path\nfiles = [p for p in Path('/app/workspace').rglob('*') if p.is_file()]\nprint('files:', len(files), 'bytes:', sum(p.stat().st_size for p in files))\nprint(Counter(p.suffix or '(none)' for p in files).most_common())"
+ }
+]

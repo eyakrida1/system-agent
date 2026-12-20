@@ -1,0 +1,27 @@
+# ---- Secrets: NEVER on GitHub ----
+.env
+.env.*
+!.env.example
+
+# ---- Your personal data (conversations, logs, workspace) ----
+history.db
+history.db-wal
+history.db-shm
+history/
+audit.log.jsonl
+sandbox_workspace/
+.runs/
+
+# ---- Python / virtual environment ----
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# ---- Editors / OS ----
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
